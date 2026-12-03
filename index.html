@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAGNETIC — one sound clip → a hyper-real psychedelic Blender short that loops forever</title>
+<style>
+:root{
+  --bg:#07060a; --panel:#0e0b12; --panel2:#120e18; --line:#241a2e;
+  --txt:#e8dfe6; --dim:#8a7d94; --dim2:#5e5468;
+  --violet:#7a3fa8; --magenta:#d13a8f; --coral:#ff5a4e;
+  --orange:#ff8a2b; --gold:#ffd08a;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--txt);
+  font:15px/1.65 var(--sans);
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(1200px 600px at 20% -10%, rgba(122,63,168,.16), transparent 60%),
+    radial-gradient(900px 500px at 90% 10%, rgba(209,58,143,.10), transparent 60%),
+    radial-gradient(800px 700px at 60% 110%, rgba(255,138,43,.07), transparent 60%);
+  background-attachment:fixed;
+}
+a{color:var(--gold);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ---------- layout ---------- */
+.wrap{display:flex;max-width:1400px;margin:0 auto;gap:0}
+nav{
+  width:250px;flex:0 0 250px;position:sticky;top:0;height:100vh;
+  overflow-y:auto;padding:28px 18px 60px;border-right:1px solid var(--line);
+  background:rgba(10,8,14,.6);backdrop-filter:blur(8px);
+}
+nav h4{
+  font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--dim2);margin:0 0 12px;font-weight:600;
+}
+nav a{
+  display:block;padding:5px 9px;border-radius:6px;color:var(--dim);
+  font-size:12.5px;border-left:2px solid transparent;margin-left:-2px;
+}
+nav a:hover{color:var(--txt);background:rgba(255,255,255,.04);text-decoration:none}
+nav a.active{color:var(--gold);border-left-color:var(--gold);background:rgba(255,208,138,.07)}
+main{flex:1;min-width:0;padding:0 40px 140px;max-width:1000px}
+
+/* ---------- header ---------- */
+header{padding:64px 0 40px;border-bottom:1px solid var(--line);margin-bottom:44px}
+h1{
+  font-size:clamp(30px,4.4vw,52px);line-height:1.04;margin:0 0 16px;
+  font-weight:800;letter-spacing:-.03em;
+  background:linear-gradient(96deg,#ffd08a 0%,#ff8a2b 26%,#ff5a4e 48%,#d13a8f 70%,#7a3fa8 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.sub{color:var(--dim);font-size:16px;max-width:660px;margin:0 0 26px}
+.specstrip{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  font:11px/1 var(--mono);letter-spacing:.04em;padding:7px 11px;
+  border:1px solid var(--line);border-radius:999px;color:var(--dim);
+  background:rgba(255,255,255,.02);
+}
+.chip b{color:var(--gold);font-weight:600}
+
+/* ---------- sections ---------- */
+section{margin:0 0 64px;scroll-margin-top:24px}
+h2{
+  font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--coral);margin:0 0 8px;font-weight:700;
+}
+h2 .n{color:var(--dim2);margin-right:10px}
+h3{font-size:23px;margin:0 0 14px;letter-spacing:-.02em;font-weight:700}
+h4{font-size:14px;margin:26px 0 10px;color:var(--gold);font-weight:600;letter-spacing:.01em}
+p{color:#c9bfd2;margin:0 0 14px}
+ul,ol{color:#c9bfd2;padding-left:20px;margin:0 0 16px}
+li{margin:5px 0}
+strong{color:var(--txt);font-weight:600}
+code.i{
+  font:12.5px var(--mono);background:rgba(255,255,255,.06);
+  padding:1.5px 5px;border-radius:4px;color:var(--gold);
+}
+
+/* ---------- callouts ---------- */
+.note{
+  border-left:2px solid var(--violet);background:rgba(122,63,168,.09);
+  padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0;
+}
+.note.warn{border-left-color:var(--coral);background:rgba(255,90,78,.08)}
+.note.ok{border-left-color:var(--gold);background:rgba(255,208,138,.07)}
+.note p:last-child{margin-bottom:0}
+.note .lbl{
+  font:10px var(--mono);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--coral);display:block;margin-bottom:6px;
+}
+.note.ok .lbl{color:var(--gold)}
+.note:not(.warn):not(.ok) .lbl{color:#b98fe0}
+
+/* ---------- code ---------- */
+.cb{
+  border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  margin:16px 0 22px;background:#0a0810;
+}
+.cb-h{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 14px;background:var(--panel2);border-bottom:1px solid var(--line);
+}
+.cb-h .fname{font:11.5px var(--mono);color:var(--gold);letter-spacing:.02em}
+.cb-h .meta{font:10px var(--mono);color:var(--dim2);margin-left:10px}
+.copy{
+  font:10px var(--mono);letter-spacing:.1em;color:var(--dim);
+  background:transparent;border:1px solid var(--line);border-radius:5px;
+  padding:4px 10px;cursor:pointer;transition:.15s;text-transform:uppercase;
+}
+.copy:hover{color:var(--gold);border-color:var(--gold)}
+.copy.done{color:#7ee08a;border-color:#7ee08a}
+pre{
+  margin:0;padding:16px 18px;overflow-x:auto;
+  font:12.5px/1.62 var(--mono);tab-size:4;
+}
+pre code{color:#c8c0d4}
+.t-cm{color:#5e5468;font-style:italic}
+.t-st{color:#8ee08a}
+.t-kw{color:#d13a8f;font-weight:600}
+.t-nm{color:#ff8a2b}
+.t-fn{color:#ffd08a}
+.t-op{color:#8a7d94}
+
+/* ---------- tables ---------- */
+.twrap{overflow-x:auto;margin:16px 0 24px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:560px}
+th{
+  text-align:left;padding:10px 14px;background:var(--panel2);
+  font:10px var(--mono);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--dim);border-bottom:1px solid var(--line);font-weight:600;
+}
+td{padding:10px 14px;border-bottom:1px solid rgba(36,26,46,.6);color:#c9bfd2;vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.018)}
+td code{font:12px var(--mono);color:var(--gold)}
+
+/* ---------- preview ---------- */
+.pv{
+  border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  background:#08060c;margin:20px 0 26px;
+}
+.pv-h{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  padding:11px 16px;background:var(--panel2);border-bottom:1px solid var(--line);
+}
+.pv-h .t{font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.pv-h .s{font:10.5px var(--mono);color:var(--dim2)}
+canvas{display:block;width:100%;height:auto}
+.readout{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));
+  gap:1px;background:var(--line);border-top:1px solid var(--line);
+}
+.readout div{background:#0a0810;padding:11px 14px}
+.readout .k{
+  font:9.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--dim2);display:block;margin-bottom:4px;
+}
+.readout .v{font:15px var(--mono);color:var(--gold);font-weight:600}
+.readout .v.state{color:#7ee08a}
+
+/* ---------- misc ---------- */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:18px 0}
+.card{
+  border:1px solid var(--line);border-radius:10px;padding:16px 18px;
+  background:rgba(255,255,255,.014);
+}
+.card h5{margin:0 0 8px;font-size:13px;color:var(--gold);font-weight:600}
+.card p{font-size:13px;margin:0;color:var(--dim)}
+.swatch{display:flex;height:36px;border-radius:8px;overflow:hidden;margin:14px 0;border:1px solid var(--line)}
+.swatch div{flex:1}
+footer{
+  border-top:1px solid var(--line);padding:30px 0 0;margin-top:20px;
+  color:var(--dim2);font-size:12.5px;
+}
+@media(max-width:900px){
+  nav{display:none}
+  main{padding:0 20px 100px}
+  header{padding:40px 0 28px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav>
+  <h4>Pipeline</h4>
+  <a href="#s0">0 · Locked specs</a>
+  <a href="#s1">1 · Sound (Suno)</a>
+  <a href="#s2">2 · Listen with math</a>
+  <a href="#s3">3 · Choreograph</a>
+  <a href="#s4">4 · Build the world</a>
+  <a href="#s5">5 · Shot map</a>
+  <a href="#s6">6 · Loop verification</a>
+  <a href="#s7">7 · Render</a>
+  <a href="#s8">8 · Glitch post</a>
+  <a href="#s9">9 · Deliver</a>
+  <h4 style="margin-top:24px">Preview</h4>
+  <a href="#demo">Tape-clock demo</a>
+  <h4 style="margin-top:24px">Reference</h4>
+  <a href="#files">File manifest</a>
+  <a href="#palette">Palette</a>
+</nav>
+
+<main>
+
+<header>
+  <h1>MAGNETIC</h1>
+  <p class="sub">One sound clip → a hyper-real psychedelic Blender short that loops forever.
+  Every visual comes from the sound. Nothing is keyframed — arrays in, geometry out.</p>
+  <div class="specstrip">
+    <span class="chip"><b>150</b> BPM</span>
+    <span class="chip"><b>13</b> bars</span>
+    <span class="chip"><b>20.800</b> s</span>
+    <span class="chip"><b>624</b> frames</span>
+    <span class="chip"><b>30</b> fps</span>
+    <span class="chip"><b>1920×1080</b></span>
+    <span class="chip">H.264 High <b>≤25</b> Mbps</span>
+    <span class="chip">AAC <b>320k</b></span>
+    <span class="chip">Cycles · AgX</span>
+  </div>
+</header>
+
+<!-- ============================================================ 0 -->
+<section id="s0">
+  <h2><span class="n">00</span>Foundation</h2>
+  <h3>Locked specs</h3>
+  <p>Every downstream number derives from these. Change one, the chain re-derives.</p>
+  <div class="twrap">
+    <table>
+      <thead><tr><th>Quantity</th><th>Value</th><th>Derivation</th></tr></thead>
+      <tbody>
+        <tr><td>Tempo</td><td><code>150 BPM</code></td><td>fixed</td></tr>
+        <tr><td>Beat</td><td><code>0.400 s</code></td><td>60 / 150</td></tr>
+        <tr><td>Bar</td><td><code>1.600 s</code></td><td>4 beats</td></tr>
+        <tr><td>Loop window</td><td><code>13 bars</code></td><td>20.800 s</td></tr>
+        <tr><td>Frames</td><td><code>624</code></td><td>20.800 × 30</td></tr>
+        <tr><td>Hop length</td><td><code>1600</code></td><td>48000 / 30 — exactly one frame</td></tr>
+        <tr><td>Master clock</td><td><code>tape_clock ∈ [0,1)</code></td><td>integrated playback speed, normalized</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note">
+    <span class="lbl">The three escalations</span>
+    <p><strong>1 · The eye is the lens.</strong> The third eye isn't a character in the scene — it's the camera. The canyon is its iris stroma. The "closed-eye reveal" is a zoom through the pupil. Frame 0 and the final dive are the same geometry at the same scale, so the loop seam is structural, not faked.</p>
+    <p><strong>2 · Tape-time is the only time base.</strong> Nothing reads Blender's frame number. Everything reads an integrated playback-speed clock. When the tape stops, the <em>world's clock</em> stops — including the noise fields, the dust, the scroll.</p>
+    <p><strong>3 · The loop is one field rotation, enforced numerically.</strong> The tape clock advances exactly 1.0 over 624 frames. Every rotation, scroll offset and noise phase is <code class="i">2π × tape_clock</code>. The seam closes by construction, then gets verified.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 1 -->
+<section id="s1">
+  <h2><span class="n">01</span>Sound</h2>
+  <h3>Make the sound (Suno)</h3>
+  <p>Two changes to the original brief, both to protect the tape-stop read:</p>
+  <ul>
+    <li>Add <code class="i">no reverb tail</code> and <code class="i">dry, tight</code> to the exclude field — long tails destroy the power-down silence.</li>
+    <li>Add <code class="i">monophonic bass, no chord stabs</code> — polyphonic sub muddies the pitch-dive detection in step 2, and the tape-stop read depends on a clean <code class="i">f0</code> track.</li>
+  </ul>
+
+  <h4>Style</h4>
+  <div class="cb">
+    <div class="cb-h"><span class="fname">suno-style.txt</span><button class="copy">Copy</button></div>
+<pre><code>Dark glitch bass instrumental, gritty distorted saw synth lead where every note bends
+down like tape slowing, filtered intro sweeping open, 32nd-note stutter rolls, lowpassed
+half-time breakdown, heavy sidechain-pumped drop, 808 kick with a pitch dive on every
+beat, hard gated chops and dead silences, tape-stop power-downs and tape-start spin-ups,
+150 bpm head-nod menace, crunchy saturated mix, deep sub. Dark glitch bass, tape-stop.</code></pre>
+  </div>
+
+  <h4>Exclude</h4>
+  <div class="cb">
+    <div class="cb-h"><span class="fname">suno-exclude.txt</span><button class="copy">Copy</button></div>
+<pre><code>vocals, festival supersaw builds, trap hi-hat rolls, lo-fi chill, long ambient intro,
+reverb tails, polyphonic bass, chord stabs</code></pre>
+  </div>
+
+  <h4>Lyrics box — structure tags only</h4>
+  <div class="cb">
+    <div class="cb-h"><span class="fname">suno-structure.txt</span><button class="copy">Copy</button></div>
+<pre><code>[Filtered Intro, stutter rolls]
+[Kick In]
+[Tape Stop]
+[Breakdown, every note falls in pitch]
+[Drop, sidechain pump, gated chops]
+[Power Down, dead silence]
+[Drop]
+[Tape Start spin-up]
+[Hard Cut]</code></pre>
+  </div>
+
+  <div class="note">
+    <span class="lbl">Settings</span>
+    <p>Weirdness <strong>45%</strong> · Style Influence <strong>80%</strong>. Generate two batches of four.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lbl">Audition for one thing only</span>
+    <p>Does the tape-stop read as a <strong>pitch dive on the sub</strong>, not a filter sweep? Import each take into a DAW at 150 BPM, find the bar line where the pitch starts falling, and check it falls for at least 4 beats. That's your window anchor.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="s2">
+  <h2><span class="n">02</span>Analysis</h2>
+  <h3>Listen with math</h3>
+  <p>Decode to WAV. Measure tempo, bar grid, onsets, kicks, stutter rolls, silent frames, spectral centroid, and the exact frames where pitch dives (tape-stop) or bends up (tape-start). Everything maps to 30 fps so every cut lands on a beat.</p>
+
+  <div class="cb">
+    <div class="cb-h"><span class="fname">analyze.py</span><span class="meta">→ channels.npz, channels.json, spectrogram.npy</span><button class="copy">Copy</button></div>
+<pre><code>import numpy as np, librosa, json, scipy.signal as sp
+from scipy.ndimage import median_filter
+
+SR, FPS, HOP = 48000, 30, 1600          # 48000 / 30 = 1600 exactly
+BPM   = 150.0
+BEAT  = 60.0 / BPM                       # 0.400
+BAR   = 4 * BEAT                         # 1.600
+N     = 624                              # 13 bars @ 30 fps
+
+y, _ = librosa.load("magnetic.wav", sr=SR, mono=True)
+
+# ---- tempo + phase lock to the 150 grid -------------------------------
+tempo, beats = librosa.beat.beat_track(y=y, sr=SR, start_bpm=BPM, tightness=200)
+phase = float(np.median(beats / SR - np.round(beats / SR / BEAT) * BEAT)) if len(beats) else 0.0
+
+# ---- per-frame channels ----------------------------------------------
+rms      = librosa.feature.rms(y=y, frame_length=2048, hop_length=HOP)[0]
+onset    = librosa.onset.onset_strength(y=y, sr=SR, hop_length=HOP)
+centroid = librosa.feature.spectral_centroid(y=y, sr=SR, hop_length=HOP)[0]
+rolloff  = librosa.feature.spectral_rolloff(y=y, sr=SR, hop_length=HOP, roll_percent=0.85)[0]
+flatness = librosa.feature.spectral_flatness(y=y, hop_length=HOP)[0]
+
+S = np.abs(librosa.stft(y, n_fft=4096, hop_length=HOP))
+f = librosa.fft_frequencies(sr=SR, n_fft=4096)
+
+def band(lo, hi):
+    m = (f >= lo) & (f < hi)
+    return np.sqrt((S[m] ** 2).mean(axis=0))
+
+sub   = band(30, 90)        # 808 body
+kick  = band(45, 120)       # kick transient
+mids  = band(300, 3000)
+highs = band(6000, 16000)
+
+def norm(x):
+    x = np.asarray(x, float)
+    lo, hi = np.percentile(x, 2), np.percentile(x, 98)
+    return np.clip((x - lo) / max(hi - lo, 1e-9), 0, 1)
+
+# ---- stutter-roll detector: onset density in a 0.5 s window ----------
+dens = np.convolve((onset > np.percentile(onset, 85)).astype(float),
+                   np.ones(15) / 15, mode="same")
+roll = norm(dens)
+
+# ---- silence / power-down -------------------------------------------
+silent = rms < 0.004 * rms.max()
+runs, s = [], None
+for i, v in enumerate(silent):
+    if v and s is None: s = i
+    if not v and s is not None: runs.append((s, i)); s = None
+if s is not None: runs.append((s, len(silent)))
+power_down = max(runs, key=lambda r: r[1] - r[0]) if runs else (0, 0)
+
+# ---- tape speed from the sub-band f0 ---------------------------------
+b, a = sp.butter(4, [40 / (SR / 2), 220 / (SR / 2)], btype="band")
+y_b  = sp.filtfilt(b, a, y)
+f0   = librosa.yin(y_b, fmin=40, fmax=220, sr=SR,
+                   hop_length=HOP, frame_length=4096)
+f0   = np.nan_to_num(f0, nan=float(np.nanmedian(f0)))
+ref  = float(np.median(f0[f0 > 0]))
+speed = np.clip(f0 / ref, 0.05, 2.0)
+speed = median_filter(speed, 5)
+
+# ---- pitch-dive / spin-up events -------------------------------------
+semis = 12 * np.log2(np.maximum(f0, 1e-3))
+slope = np.gradient(median_filter(semis, 7))
+dive   = slope < -1.2      # tape stop
+spinup = slope >  1.2      # tape start
+
+def events(mask, min_len=3):
+    out, s = [], None
+    for i, v in enumerate(mask):
+        if v and s is None: s = i
+        if not v and s is not None:
+            if i - s >= min_len: out.append((s, i))
+            s = None
+    if s is not None and len(mask) - s >= min_len: out.append((s, len(mask)))
+    return out
+
+dives, spinups = events(dive), events(spinup)
+
+# ---- tape clock: integrate speed, normalize to exactly 1.0 -----------
+clock = np.cumsum(speed)
+clock = (clock - clock[0]) / (clock[-1] - clock[0])   # 0 -> 1 over the loop
+clock = clock % 1.0
+
+# ---- spectrogram for the canyon --------------------------------------
+D = librosa.amplitude_to_db(np.abs(librosa.stft(y, n_fft=4096, hop_length=HOP)), ref=np.max)
+D = D[:128]                                            # 128 freq bins
+D = np.interp(np.linspace(0, D.shape[1] - 1, N), np.arange(D.shape[1]), D.T).T
+np.save("spectrogram.npy", D.astype(np.float32))
+
+# ---- resample every channel to exactly N frames ----------------------
+def fit(x):
+    x = np.asarray(x, float)
+    return np.interp(np.linspace(0, len(x) - 1, N), np.arange(len(x)), x)
+
+ch = dict(rms=norm(rms), onset=norm(onset), centroid=norm(centroid),
+          rolloff=norm(rolloff), flatness=norm(flatness),
+          sub=norm(sub), kick=norm(kick), mids=norm(mids), highs=norm(highs),
+          roll=roll, speed=norm(speed), semis=fit(semis),
+          silent=fit(silent.astype(np.float32)),
+          clock=fit(clock).astype(np.float32))
+for k in list(ch):
+    ch[k] = fit(ch[k]).astype(np.float32)
+
+np.savez("channels.npz", **ch)
+json.dump({"bpm": BPM, "phase": phase, "frames": N, "hop": HOP,
+           "power_down": list(map(int, power_down)),
+           "dives":   [list(map(int, d)) for d in dives],
+           "spinups": [list(map(int, s)) for s in spinups]},
+          open("channels.json", "w"), indent=2)
+
+print("tempo", tempo, "| dives", dives, "| spinups", spinups, "| silent", power_down)</code></pre>
+  </div>
+
+  <div class="note ok">
+    <span class="lbl">Then look at it</span>
+    <p>Plot the STFT in the magma colormap, overlay the beat grid, the dive/spinup spans in coral, the silent run in black. Confirm with your eyes that the coral spans sit where you <em>hear</em> the tape die. If they don't, the f0 tracking is wrong — fix it before you touch Blender.</p>
+  </div>
+
+  <h4>channels.json — shape of the output</h4>
+  <div class="cb">
+    <div class="cb-h"><span class="fname">channels.json</span><button class="copy">Copy</button></div>
+<pre><code>{
+  "bpm": 150.0,
+  "phase": -0.0031,
+  "frames": 624,
+  "hop": 1600,
+  "power_down": [500, 512],
+  "dives":   [[298, 341]],
+  "spinups": [[512, 561]]
+}</code></pre>
+  </div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="s3">
+  <h2><span class="n">03</span>Choreography</h2>
+  <h3>Turn analysis into per-frame animation channels</h3>
+  <p>Every channel is per-frame, 0–1 unless noted. This table <em>is</em> the animation.</p>
+
+  <div class="twrap">
+    <table>
+      <thead><tr><th>Channel</th><th>Drives</th></tr></thead>
+      <tbody>
+        <tr><td><code>clock</code></td><td>Master time. <code>θ = 2π·clock</code>. Field rotation, canyon scroll, noise phase, dust orbit, halo spin.</td></tr>
+        <tr><td><code>sub</code></td><td>Ferrofluid spike height, river emission, bass breathing warp in post.</td></tr>
+        <tr><td><code>kick</code></td><td>Spike punch (radial impulse, 4-frame decay), pupil dilation, 2 px camera shake.</td></tr>
+        <tr><td><code>roll</code></td><td>Stutter retrigger count (post), spike tremor frequency.</td></tr>
+        <tr><td><code>centroid</code></td><td>Magma palette shift — low = deep violet, high = pale gold.</td></tr>
+        <tr><td><code>mids</code></td><td>Canyon ridge violet intensity.</td></tr>
+        <tr><td><code>highs</code></td><td>Mandala line sharpness, dust brightness.</td></tr>
+        <tr><td><code>speed</code></td><td>Playback readout, pixel-sort amount, frame-rate decel.</td></tr>
+        <tr><td><code>semis</code></td><td>Iris stroma fibre turbulence.</td></tr>
+        <tr><td><code>silent</code></td><td>Black frame gate, negative strobe trigger.</td></tr>
+        <tr><td><code>dive</code> events</td><td>Bullet-time freeze, dolly-zoom tunnel, droplet suspension.</td></tr>
+        <tr><td><code>spinup</code> events</td><td>6-fold kaleidoscope rotation + spectral colour shift.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <span class="lbl">Tape clock rule</span>
+    <p>The world's Blender frame is <code class="i">f_tape = clock × 624</code>. Nothing reads <code class="i">bpy.context.scene.frame_current</code> directly. If a subsystem needs real time (camera shake), it reads the frame number; everything else reads <code class="i">f_tape</code>.</p>
+  </div>
+
+  <h4>The driver — arrays in, geometry out</h4>
+  <p>No drivers, no keyframes. A single <code class="i">frame_change_pre</code> handler sets every parameter from <code class="i">channels.npz</code> before each frame. That's what makes the loop exact and the render resumable.</p>
+
+  <div class="cb">
+    <div class="cb-h"><span class="fname">drive.py</span><span class="meta">installs the per-frame handler</span><button class="copy">Copy</button></div>
+<pre><code>import bpy, math, os, json
+import numpy as np
+
+N    = 624
+HERE = os.path.dirname(os.path.abspath(__file__))
+CH   = np.load(os.path.join(HERE, "channels.npz"))
+J    = json.load(open(os.path.join(HERE, "channels.json")))
+
+CLK, SUB, KICK = CH["clock"], CH["sub"], CH["kick"]
+ROLL, CENT     = CH["roll"],  CH["centroid"]
+MID, HI        = CH["mids"],  CH["highs"]
+SPD, SIL       = CH["speed"], CH["silent"]
+
+DIVES   = J["dives"]
+SPINUPS = J["spinups"]
+
+sc    = bpy.context.scene
+CTRL  = bpy.data.objects["MAGNETIC_CTRL"]
+GEO   = bpy.data.objects["CANYON"]
+FERRO = bpy.data.objects["FERRO"]
+EYE   = bpy.data.objects["EYE"]
+HALO  = bpy.data.objects["HALO"]
+MAND  = bpy.data.objects["MANDALA"]
+DUST  = bpy.data.objects["DUST"]
+SEQ   = bpy.data.objects["SEQ"]
+
+CANYON_W = 30.0                      # half the tiled X span, from build.py
+IRIS     = EYE.data.materials[0].node_tree.nodes
+
+def ramp(i, a, b):
+    """0 before a, 1 after b, smoothstep between."""
+    if i <= a: return 0.0
+    if i >= b: return 1.0
+    u = (i - a) / (b - a)
+    return u * u * (3 - 2 * u)
+
+def upd(scene, dg=None):
+    i  = scene.frame_current % N
+    t  = float(CLK[i])               # tape clock — exactly periodic
+    th = 2.0 * math.pi * t
+
+    # -- controller ----------------------------------------------------
+    for k, v in (("clock", t), ("theta", th), ("sub", float(SUB[i])),
+                 ("kick", float(KICK[i])), ("roll", float(ROLL[i])),
+                 ("centroid", float(CENT[i])), ("speed", float(SPD[i])),
+                 ("silent", float(SIL[i]))):
+        CTRL[k] = v
+
+    # -- canyon: scrolls with tape time, freezes when the tape stops ----
+    GEO.location.x = t * CANYON_W
+
+    # -- ferrofluid ----------------------------------------------------
+    tremor = 0.015 * math.sin(th * 8.0)          # loops exactly at t=1
+    FERRO.modifiers["Spikes"]["Height"] = 0.02 + 0.38 * SUB[i] + tremor
+    FERRO.modifiers["Spikes"]["Punch"]  = KICK[i] ** 3
+
+    # -- eye -----------------------------------------------------------
+    IRIS["PUPIL"].outputs[0].default_value = 0.30 - 0.10 * KICK[i]
+    IRIS["RIM"].outputs[0].default_value   = 1.0 + 6.0 * KICK[i]
+    IRIS["STROMA"].outputs[0].default_value = 1.0 + 2.0 * CENT[i]
+    EYE.rotation_euler.z += 0.0035 * math.sin(th * 17.0)   # micro-saccade
+
+    # -- halo / mandala / dust / sequencer ------------------------------
+    HALO.rotation_euler.y = th
+    HALO.scale = (1.0 + 0.08 * SUB[i],) * 3
+    MAND.scale = (ramp(i, 330, 370),) * 3        # draws itself on the drop
+    MAND.rotation_euler.z = th * 0.5
+    DUST.rotation_euler.z = th
+    SEQ.location.z = 0.02 * math.sin(th * 4.0)
+
+    # -- bullet time on the dive ---------------------------------------
+    for a, b in DIVES:
+        w = ramp(i, a, b) * (1.0 - ramp(i, b, b + 6))
+        CTRL["bullettime"] = w
+
+    for a, b in SPINUPS:
+        CTRL["kaleido"] = ramp(i, a, b) * (1.0 - ramp(i, b, b + 8))
+
+bpy.app.handlers.frame_change_pre.append(upd)</code></pre>
+  </div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="s4">
+  <h2><span class="n">04</span>World</h2>
+  <h3>Build the world in Blender</h3>
+  <p>Hero: a ferrofluid sphere. Ground: the sound itself. Third eye: liquid metal with a per-pixel magma iris. Everything else exists to be reflected.</p>
+
+  <div class="grid2">
+    <div class="card"><h5>Hero</h5><p>Ferrofluid sphere. Rosensweig spikes grown from Poisson-disk sites sampled on its surface, height from the bass, punched by kicks, thin-film iridescent black, microscopic surface tremor.</p></div>
+    <div class="card"><h5>Ground</h5><p>The clip's real spectrogram displaced into a 3D canyon in the magma colormap. Bass is a glowing river under the hero, harmonics rise into violet ridges, obsidian crust with lava in the cracks. Scrolls with the audio and freezes when time stops.</p></div>
+    <div class="card"><h5>Third eye</h5><p>A liquid-metal eye in the ferrofluid with a per-pixel magma iris (stroma fibres, collarette, dark limbal ring, glowing pupillary rim) and a black mirror pupil that dilates on every kick. Tracks the active camera in every shot, micro-saccades on the beat.</p></div>
+    <div class="card"><h5>Set dressing</h5><p>A 16-step light sequencer visible only in reflections, a halo ring, a Seed-of-Life mandala that draws itself on the drop, magnetic tape rings printed with the spectrogram, dust floating like phosphenes, volumetric haze.</p></div>
+  </div>
+
+  <div class="cb">
+    <div class="cb-h"><span class="fname">build.py</span><span class="meta">blender -b -P build.py -- [--preview]</span><button class="copy">Copy</button></div>
+<pre><code>import bpy, math, sys, os
+import numpy as np
+
+N, FPS = 624, 30
+HERE   = os.path.dirname(os.path.abspath(__file__))
+argv   = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+PREVIEW = "--preview" in argv
+
+SPECT = np.load(os.path.join(HERE, "spectrogram.npy"))     # (128, 624) dB
+
+# ================================================================ scene
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene
+sc.render.fps = FPS
+sc.frame_start, sc.frame_end = 0, N - 1
+sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
+sc.render.engine = "CYCLES"
+sc.cycles.device = "GPU"
+sc.cycles.samples = 32 if PREVIEW else 256
+sc.cycles.use_denoising = True
+sc.view_settings.view_transform = "AgX"
+sc.render.image_settings.file_format = "PNG"
+
+# ================================================================ palette
+PALETTE = [
+    (0.00, (0.02, 0.01, 0.04)),   # black
+    (0.20, (0.18, 0.05, 0.34)),   # violet
+    (0.40, (0.55, 0.10, 0.48)),   # magenta
+    (0.60, (0.95, 0.24, 0.32)),   # coral
+    (0.78, (1.00, 0.55, 0.12)),   # orange
+    (1.00, (1.00, 0.85, 0.55)),   # pale gold
+]
+
+def magma_ramp(nt, x, y):
+    n = nt.nodes.new("ShaderNodeValToRGB")
+    n.location = (x, y)
+    cr = n.color_ramp
+    while len(cr.elements) > 1:
+        cr.elements.remove(cr.elements[-1])
+    cr.elements[0].position = PALETTE[0][0]
+    cr.elements[0].color = (*PALETTE[0][1], 1)
+    for p, c in PALETTE[1:]:
+        e = cr.elements.new(p)
+        e.color = (*c, 1)
+    return n
+
+def mat(name, base=(0, 0, 0), metal=0.0, rough=0.5, emit=None, emit_str=0.0):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*base, 1)
+    b.inputs["Metallic"].default_value = metal
+    b.inputs["Roughness"].default_value = rough
+    if emit is not None:
+        b.inputs["Emission Color"].default_value = (*emit, 1)
+        b.inputs["Emission Strength"].default_value = emit_str
+    return m
+
+# ================================================================ canyon
+# Spectrogram tiled twice along X so a rigid scroll wraps perfectly:
+# offset = tape_clock * CANYON_W, and clock=1 looks identical to clock=0.
+W_ROWS, W_COLS = 128, N * 2
+CANYON_W = 30.0
+Y_SPAN   = 24.0
+
+S = SPECT.astype(np.float32)
+S = (S - S.min()) / max(float(np.ptp(S)), 1e-6)
+
+verts, faces = [], []
+for j in range(W_ROWS):
+    for i in range(W_COLS):
+        u = i / (W_COLS - 1)
+        v = j / (W_ROWS - 1)
+        col = int(round((u * 2.0 % 1.0) * (N - 1)))       # tile 2x
+        row = int(round((1.0 - v) * 127))
+        z   = float(S[row, col]) * 6.0
+        verts.append(((u - 0.5) * (CANYON_W * 2), (v - 0.5) * Y_SPAN, z))
+
+for j in range(W_ROWS - 1):
+    for i in range(W_COLS - 1):
+        a = j * W_COLS + i
+        faces.append((a, a + 1, a + W_COLS + 1, a + W_COLS))
+
+cme = bpy.data.meshes.new("CANYON")
+cme.from_pydata(verts, [], faces)
+cme.update()
+GEO = bpy.data.objects.new("CANYON", cme)
+sc.collection.objects.link(GEO)
+
+# --- canyon shader: obsidian crust, lava cracks, glowing river --------
+cm = bpy.data.materials.new("M_CANYON")
+cm.use_nodes = True
+nt = cm.node_tree
+for n in list(nt.nodes):
+    if n.type != "OUTPUT_MATERIAL":
+        nt.nodes.remove(n)
+out = nt.nodes["Material Output"]
+bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled"); bsdf.location = (400, 0)
+nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+geo = nt.nodes.new("ShaderNodeNewGeometry");     geo.location = (-1000, 0)
+sep = nt.nodes.new("ShaderNodeSeparateXYZ");     sep.location = (-820, 0)
+nt.links.new(geo.outputs["Position"], sep.inputs["Vector"])
+
+# z → 0..1
+zmap = nt.nodes.new("ShaderNodeMapRange");       zmap.location = (-640, 120)
+zmap.inputs["From Min"].default_value = 0.0
+zmap.inputs["From Max"].default_value = 6.0
+nt.links.new(sep.outputs["Z"], zmap.inputs["Value"])
+
+base_ramp = magma_ramp(nt, -440, 240)
+nt.links.new(zmap.outputs["Result"], base_ramp.inputs["Fac"])
+nt.links.new(base_ramp.outputs["Color"], bsdf.inputs["Base Color"])
+
+# voronoi cracks
+vor = nt.nodes.new("ShaderNodeTexVoronoi");      vor.location = (-640, -260)
+vor.feature = "DISTANCE_TO_EDGE"
+vor.inputs["Scale"].default_value = 22.0
+nt.links.new(geo.outputs["Position"], vor.inputs["Vector"])
+
+crack = nt.nodes.new("ShaderNodeMapRange");      crack.location = (-440, -260)
+crack.inputs["From Min"].default_value = 0.0
+crack.inputs["From Max"].default_value = 0.10
+crack.clamp = True
+nt.links.new(vor.outputs["Distance"], crack.inputs["Value"])
+# invert: 1 at crack centre
+inv = nt.nodes.new("ShaderNodeMath");            inv.location = (-250, -260)
+inv.operation = "SUBTRACT"
+inv.inputs[0].default_value = 1.0
+nt.links.new(crack.outputs["Result"], inv.inputs[1])
+
+# cracks only glow low down
+low = nt.nodes.new("ShaderNodeMath");            low.location = (-250, -60)
+low.operation = "SUBTRACT"
+low.inputs[0].default_value = 0.55
+nt.links.new(zmap.outputs["Result"], low.inputs[1])
+lowc = nt.nodes.new("ShaderNodeMath");           lowc.location = (-80, -60)
+lowc.operation = "MULTIPLY"
+lowc.use_clamp = True
+nt.links.new(low.outputs["Value"], lowc.inputs[0])
+nt.links.new(inv.outputs["Value"], lowc.inputs[1])
+
+emit_ramp = magma_ramp(nt, -80, -300)
+nt.links.new(zmap.outputs["Result"], emit_ramp.inputs["Fac"])
+nt.links.new(emit_ramp.outputs["Color"], bsdf.inputs["Emission Color"])
+estr = nt.nodes.new("ShaderNodeMath");           estr.location = (150, -300)
+estr.operation = "MULTIPLY"
+estr.inputs[1].default_value = 9.0
+nt.links.new(lowc.outputs["Value"], estr.inputs[0])
+nt.links.new(estr.outputs["Value"], bsdf.inputs["Emission Strength"])
+
+bsdf.inputs["Roughness"].default_value = 0.42
+GEO.data.materials.append(cm)
+
+# ================================================================ ferrofluid
+def poisson_sphere(n_target, r_ang, seed=7):
+    """Dart-throwing Poisson disk on the unit sphere, angular radius r_ang."""
+    rng = np.random.default_rng(seed)
+    grid, out = {}, []
+    cosr = math.cos(r_ang)
+    tries = 0
+    while len(out) < n_target and tries < n_target * 80:
+        tries += 1
+        v = rng.normal(size=3)
+        v /= np.linalg.norm(v)
+        k = tuple(np.floor(v / r_ang).astype(int))
+        ok = True
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    for q in grid.get((k[0]+dx, k[1]+dy, k[2]+dz), ()):
+                        if float(np.dot(v, q)) > cosr:
+                            ok = False; break
+                    if not ok: break
+                if not ok: break
+            if not ok: break
+        if ok:
+            grid.setdefault(k, []).append(v)
+            out.append(v)
+    return np.array(out)
+
+SITES = poisson_sphere(4000, 0.055)
+print("poisson sites:", len(SITES))
+
+bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6, radius=1.0)
+FERRO = bpy.context.object
+FERRO.name = "FERRO"
+
+# --- spike emitter points --------------------------------------------
+pme = bpy.data.meshes.new("SPIKES")
+pme.from_pydata([tuple(p) for p in SITES], [], [])
+pme.update()
+PSET = bpy.data.objects.new("SPIKES", pme)
+sc.collection.objects.link(PSET)
+
+rng = np.random.default_rng(11)
+attr = pme.attributes.new("seed", "FLOAT", "POINT")
+attr.data.foreach_set("value", rng.random(len(SITES)).astype(np.float32))
+pme.update()
+
+# --- geometry nodes: instance cones along the normal ------------------
+g = bpy.data.node_groups.new("Spikes", "GeometryNodeTree")
+g.interface.new_socket("Geometry", in_out="INPUT",  socket_type="NodeSocketGeometry").identifier = "Geometry"
+h = g.interface.new_socket("Height",   in_out="INPUT",  socket_type="NodeSocketFloat");   h.identifier = "Height"
+p = g.interface.new_socket("Punch",    in_out="INPUT",  socket_type="NodeSocketFloat");   p.identifier = "Punch"
+g.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry").identifier = "Geometry"
+h.default_value, p.default_value = 0.02, 0.0
+
+n = g.nodes
+gin  = n.new("NodeGroupInput");  gin.location  = (-900, 0)
+gout = n.new("NodeGroupOutput"); gout.location = (700, 0)
+
+nrm  = n.new("GeometryNodeInputNormal");          nrm.location  = (-700, -180)
+cone = n.new("GeometryNodeMeshCone");             cone.location = (-700, 120)
+cone.inputs["Radius 1"].default_value = 0.016
+cone.inputs["Radius 2"].default_value = 0.0
+cone.inputs["Depth"].default_value    = 1.0
+
+align = n.new("ShaderNodeVectorMath");            align.location = (-500, -180)
+align.operation = "NORMALIZE"
+nt2 = g
+nt2.links.new(nrm.outputs["Normal"], align.inputs[0])
+
+eul = n.new("FunctionNodeAlignEulerToVector");    eul.location = (-320, -180)
+eul.axis = "Z"
+nt2.links.new(align.outputs["Vector"], eul.inputs["Vector"])
+
+seed = n.new("GeometryNodeInputNamedAttribute");  seed.location = (-700, -360)
+seed.data_type = "FLOAT"
+seed.inputs["Name"].default_value = "seed"
+
+m1 = n.new("ShaderNodeMath"); m1.location = (-500, -360); m1.operation = "MULTIPLY"
+m1.inputs[1].default_value = 0.6
+nt2.links.new(seed.outputs["Attribute"], m1.inputs[0])
+
+m2 = n.new("ShaderNodeMath"); m2.location = (-340, -360); m2.operation = "ADD"
+m2.inputs[1].default_value = 0.4
+nt2.links.new(m1.outputs["Value"], m2.inputs[0])
+
+m3 = n.new("ShaderNodeMath"); m3.location = (-180, -300); m3.operation = "MULTIPLY"
+nt2.links.new(m2.outputs["Value"], m3.inputs[0])
+nt2.links.new(gin.outputs["Height"], m3.inputs[1])
+
+pp = n.new("ShaderNodeMath"); pp.location = (-180, -460); pp.operation = "ADD"
+pp.inputs[1].default_value = 1.0
+nt2.links.new(gin.outputs["Punch"], pp.inputs[0])
+
+m4 = n.new("ShaderNodeMath"); m4.location = (0, -360); m4.operation = "MULTIPLY"
+nt2.links.new(m3.outputs["Value"], m4.inputs[0])
+nt2.links.new(pp.outputs["Value"], m4.inputs[1])
+
+inst = n.new("GeometryNodeInstanceOnPoints"); inst.location = (200, 0)
+nt2.links.new(gin.outputs["Geometry"], inst.inputs["Points"])
+nt2.links.new(cone.outputs["Mesh"],    inst.inputs["Instance"])
+nt2.links.new(eul.outputs["Rotation"], inst.inputs["Rotation"])
+nt2.links.new(m4.outputs["Value"],     inst.inputs["Scale"])
+
+real = n.new("GeometryNodeRealizeInstances"); real.location = (420, 0)
+nt2.links.new(inst.outputs["Instances"], real.inputs["Geometry"])
+nt2.links.new(real.outputs["Geometry"], gout.inputs["Geometry"])
+
+mod = FERRO.modifiers.new("Spikes", "NODES")
+mod.node_group = g
+FERRO.modifiers.new("Subsurf", "SUBSURF").levels = 1
+
+# --- ferrofluid material: iridescent black ----------------------------
+fm = bpy.data.materials.new("M_FERRO")
+fm.use_nodes = True
+fb = fm.node_tree.nodes["Principled BSDF"]
+fb.inputs["Base Color"].default_value = (0.012, 0.008, 0.020, 1)
+fb.inputs["Metallic"].default_value = 1.0
+fb.inputs["Roughness"].default_value = 0.18
+fb.inputs["Coat Weight"].default_value = 0.6
+fb.inputs["Coat Roughness"].default_value = 0.05
+FERRO.data.materials.append(fm)
+
+# ================================================================ third eye
+bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=0.34)
+EYE = bpy.context.object
+EYE.name = "EYE"
+EYE.parent = FERRO
+EYE.location = (0.0, -0.66, 0.44)
+
+con = EYE.constraints.new("TRACK_TO")
+con.target = sc.camera if sc.camera else FERRO
+con.track_axis = "TRACK_NEGATIVE_Z"
+con.up_axis = "UP_Y"
+
+em = bpy.data.materials.new("M_IRIS")
+em.use_nodes = True
+ent = em.node_tree
+for nd in list(ent.nodes):
+    if nd.type != "OUTPUT_MATERIAL":
+        ent.nodes.remove(nd)
+eout = ent.nodes["Material Output"]
+
+iris_b = ent.nodes.new("ShaderNodeBsdfPrincipled"); iris_b.location = (300, 160)
+mirr_b = ent.nodes.new("ShaderNodeBsdfPrincipled"); mirr_b.location = (300, -160)
+mirr_b.inputs["Base Color"].default_value = (0.0, 0.0, 0.0, 1)
+mirr_b.inputs["Metallic"].default_value = 1.0
+mirr_b.inputs["Roughness"].default_value = 0.02
+
+mix = ent.nodes.new("ShaderNodeMixShader");         mix.location = (560, 0)
+ent.links.new(mix.outputs["Shader"], eout.inputs["Surface"])
+ent.links.new(iris_b.outputs["BSDF"], mix.inputs[1])
+ent.links.new(mirr_b.outputs["BSDF"], mix.inputs[2])
+
+tc = ent.nodes.new("ShaderNodeTexCoord");           tc.location = (-1100, 0)
+sep = ent.nodes.new("ShaderNodeSeparateXYZ");       sep.location = (-900, 0)
+ent.links.new(tc.outputs["Object"], sep.inputs["Vector"])
+
+# r = length(xy)
+comb = ent.nodes.new("ShaderNodeCombineXYZ");       comb.location = (-720, -60)
+ent.links.new(sep.outputs["X"], comb.inputs["X"])
+ent.links.new(sep.outputs["Y"], comb.inputs["Y"])
+rlen = ent.nodes.new("ShaderNodeVectorMath");       rlen.location = (-560, -60)
+rlen.operation = "LENGTH"
+ent.links.new(comb.outputs["Vector"], rlen.inputs[0])
+
+# angle = atan2(y, x)
+atan = ent.nodes.new("ShaderNodeMath");             atan.location = (-720, 120)
+atan.operation = "ARCTAN2"
+ent.links.new(sep.outputs["Y"], atan.inputs[0])
+ent.links.new(sep.outputs["X"], atan.inputs[1])
+
+# radial fibre coordinates: (angle * k, r * m)
+amul = ent.nodes.new("ShaderNodeMath");             amul.location = (-560, 120)
+amul.operation = "MULTIPLY"
+amul.inputs[1].default_value = 6.0
+ent.links.new(atan.outputs["Value"], amul.inputs[0])
+
+rmul = ent.nodes.new("ShaderNodeMath");             rmul.location = (-560, -200)
+rmul.operation = "MULTIPLY"
+rmul.inputs[1].default_value = 14.0
+ent.links.new(rlen.outputs["Value"], rmul.inputs[0])
+
+polar = ent.nodes.new("ShaderNodeCombineXYZ");      polar.location = (-380, 0)
+ent.links.new(amul.outputs["Value"], polar.inputs["X"])
+ent.links.new(rmul.outputs["Value"], polar.inputs["Y"])
+
+# stroma fibres
+noise = ent.nodes.new("ShaderNodeTexNoise");        noise.location = (-200, 120)
+noise.inputs["Scale"].default_value = 1.0
+noise.inputs["Detail"].default_value = 8.0
+noise.inputs["Roughness"].default_value = 0.65
+ent.links.new(polar.outputs["Vector"], noise.inputs["Vector"])
+
+stroma = ent.nodes.new("ShaderNodeMapRange");       stroma.location = (0, 120)
+stroma.inputs["From Min"].default_value = 0.25
+stroma.inputs["From Max"].default_value = 0.75
+stroma.clamp = True
+ent.links.new(noise.outputs["Fac"], stroma.inputs["Value"])
+
+iris_ramp = magma_ramp(ent, 180, 320)
+ent.links.new(stroma.outputs["Result"], iris_ramp.inputs["Fac"])
+ent.links.new(iris_ramp.outputs["Color"], iris_b.inputs["Base Color"])
+iris_b.inputs["Roughness"].default_value = 0.28
+
+# limbal ring — darken above r ~ 0.86
+limb = ent.nodes.new("ShaderNodeMapRange");         limb.location = (-380, -340)
+limb.inputs["From Min"].default_value = 0.80
+limb.inputs["From Max"].default_value = 0.95
+limb.clamp = True
+ent.links.new(rlen.outputs["Value"], limb.inputs["Value"])
+
+# pupillary rim — coral emission just outside the pupil
+rim_lo = ent.nodes.new("ShaderNodeMapRange");       rim_lo.location = (-380, -500)
+rim_lo.inputs["From Min"].default_value = 0.24
+rim_lo.inputs["From Max"].default_value = 0.30
+rim_lo.clamp = True
+ent.links.new(rlen.outputs["Value"], rim_lo.inputs["Value"])
+rim_hi = ent.nodes.new("ShaderNodeMath");           rim_hi.location = (-200, -500)
+rim_hi.operation = "SUBTRACT"
+rim_hi.inputs[0].default_value = 1.0
+ent.links.new(rim_lo.outputs["Result"], rim_hi.inputs[1])
+
+RIMN = ent.nodes.new("ShaderNodeValue");            RIMN.location = (-380, -660)
+RIMN.name = "RIM"; RIMN.label = "RIM"
+RIMN.outputs[0].default_value = 1.0
+rim_amt = ent.nodes.new("ShaderNodeMath");          rim_amt.location = (0, -560)
+rim_amt.operation = "MULTIPLY"
+ent.links.new(rim_hi.outputs["Value"], rim_amt.inputs[0])
+ent.links.new(RIMN.outputs[0], rim_amt.inputs[1])
+
+emcol = magma_ramp(ent, 0, -760)
+ent.links.new(rlen.outputs["Value"], emcol.inputs["Fac"])
+ent.links.new(emcol.outputs["Color"], iris_b.inputs["Emission Color"])
+ent.links.new(rim_amt.outputs["Value"], iris_b.inputs["Emission Strength"])
+
+# pupil mask — drives the mix
+PUP = ent.nodes.new("ShaderNodeValue");             PUP.location = (-380, -860)
+PUP.name = "PUPIL"; PUP.label = "PUPIL"
+PUP.outputs[0].default_value = 0.30
+pupil = ent.nodes.new("ShaderNodeMath");            pupil.location = (-180, -860)
+pupil.operation = "LESS_THAN"
+ent.links.new(rlen.outputs["Value"], pupil.inputs[0])
+ent.links.new(PUP.outputs[0], pupil.inputs[1])
+
+mask = ent.nodes.new("ShaderNodeMath");             mask.location = (60, -860)
+mask.operation = "MAXIMUM"
+ent.links.new(pupil.outputs["Value"], mask.inputs[0])
+ent.links.new(limb.outputs["Result"], mask.inputs[1])
+ent.links.new(mask.outputs["Value"], mix.inputs[0])
+
+STRO = ent.nodes.new("ShaderNodeValue");            STRO.location = (-380, -980)
+STRO.name = "STROMA"; STRO.label = "STROMA"
+STRO.outputs[0].default_value = 1.0
+
+EYE.data.materials.append(em)
+
+# ================================================================ halo
+bpy.ops.mesh.primitive_torus_add(major_radius=2.4, minor_radius=0.012,
+                                 major_segments=256, minor_segments=8)
+HALO = bpy.context.object
+HALO.name = "HALO"
+HALO.rotation_euler.x = math.radians(72)
+hm = mat("M_HALO", emit=(1.0, 0.55, 0.12), emit_str=14.0)
+HALO.data.materials.append(hm)
+
+# ================================================================ mandala
+verts2, faces2 = [], []
+RINGS, SPOKES = 6, 12
+for k in range(1, RINGS + 1):
+    rr = k / RINGS * 1.6
+    for s in range(SPOKES):
+        a = 2 * math.pi * s / SPOKES
+        verts2.append((rr * math.cos(a), rr * math.sin(a), 0))
+for k in range(RINGS - 1):
+    for s in range(SPOKES):
+        a = k * SPOKES + s
+        b = k * SPOKES + (s + 1) % SPOKES
+        faces2.append((a, b, b + SPOKES, a + SPOKES))
+mme = bpy.data.meshes.new("MANDALA")
+mme.from_pydata(verts2, [], faces2)
+mme.update()
+MAND = bpy.data.objects.new("MANDALA", mme)
+sc.collection.objects.link(MAND)
+MAND.location = (0, 0, 1.35)
+mm = mat("M_MANDALA", emit=(0.95, 0.24, 0.32), emit_str=8.0)
+MAND.data.materials.append(mm)
+MAND.scale = (0, 0, 0)
+
+# ================================================================ dust
+rng = np.random.default_rng(3)
+N_DUST = 2000
+dverts = rng.normal(size=(N_DUST, 3))
+dverts /= np.linalg.norm(dverts, axis=1)[:, None]
+dverts *= rng.uniform(1.5, 9.0, size=(N_DUST, 1))
+dme = bpy.data.meshes.new("DUST")
+dme.from_pydata([tuple(v) for v in dverts], [], [])
+dme.update()
+DUST = bpy.data.objects.new("DUST", dme)
+sc.collection.objects.link(DUST)
+dm = mat("M_DUST", emit=(1.0, 0.85, 0.55), emit_str=3.0)
+DUST.data.materials.append(dm)
+
+# ================================================================ sequencer
+# 16 strips, visible only in reflections.
+SEQ = bpy.data.objects.new("SEQ", None)
+sc.collection.objects.link(SEQ)
+for i in range(16):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0))
+    s = bpy.context.object
+    s.name = f"SEQ_{i:02d}"
+    s.scale = (0.05, 0.05, 0.4)
+    s.location = (3.2 * math.cos(2 * math.pi * i / 16),
+                  3.2 * math.sin(2 * math.pi * i / 16), 0)
+    s.parent = SEQ
+    s.data.materials.append(mat(f"M_SEQ_{i}", emit=(1.0, 0.35, 0.12), emit_str=6.0))
+    s.visible_camera = False          # exists only in reflections
+    s.visible_glossy = True
+
+# ================================================================ tape rings
+for k, rr in enumerate((2.9, 3.4, 3.9)):
+    bpy.ops.mesh.primitive_torus_add(major_radius=rr, minor_radius=0.006,
+                                     major_segments=512, minor_segments=6)
+    t = bpy.context.object
+    t.name = f"TAPE_{k}"
+    t.rotation_euler.x = math.radians(90)
+    tm = bpy.data.materials.new(f"M_TAPE_{k}")
+    tm.use_nodes = True
+    tb = tm.node_tree.nodes["Principled BSDF"]
+    tb.inputs["Base Color"].default_value = (0.02, 0.01, 0.03, 1)
+    tb.inputs["Roughness"].default_value = 0.35
+    t.data.materials.append(tm)
+
+# ================================================================ haze
+bpy.ops.mesh.primitive_cube_add(size=40)
+HAZE = bpy.context.object
+HAZE.name = "HAZE"
+hzm = bpy.data.materials.new("M_HAZE")
+hzm.use_nodes = True
+hnt = hzm.node_tree
+for nd in list(hnt.nodes):
+    if nd.type != "OUTPUT_MATERIAL":
+        hnt.nodes.remove(nd)
+hout = hnt.nodes["Material Output"]
+vol = hnt.nodes.new("ShaderNodeVolumePrincipled"); vol.location = (0, 0)
+vol.inputs["Density"].default_value = 0.02
+vol.inputs["Color"].default_value = (0.35, 0.10, 0.30, 1)
+hnt.links.new(vol.outputs["Volume"], hout.inputs["Volume"])
+HAZE.data.materials.append(hzm)
+
+# ================================================================ camera + lights
+cam_data = bpy.data.cameras.new("CAM")
+cam_data.lens = 42.0
+cam_data.dof.use_dof = True
+cam_data.dof.aperture_fstop = 2.0
+CAM = bpy.data.objects.new("CAM", cam_data)
+sc.collection.objects.link(CAM)
+CAM.location = (0.0, -3.4, 0.65)
+CAM.rotation_euler = (math.radians(84), 0, 0)
+sc.camera = CAM
+
+key = bpy.data.lights.new("KEY", "AREA"); key.energy = 600; key.size = 3
+KO = bpy.data.objects.new("KEY", key); sc.collection.objects.link(KO)
+KO.location = (3, -4, 4)
+
+rim = bpy.data.lights.new("RIM", "AREA"); rim.energy = 400
+rim.color = (1.0, 0.35, 0.12); rim.size = 2
+RO = bpy.data.objects.new("RIM", rim); sc.collection.objects.link(RO)
+RO.location = (-3, 2, 2)
+
+world = bpy.data.worlds.new("W"); sc.world = world
+world.use_nodes = True
+world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.004, 0.002, 0.010, 1)
+
+# ================================================================ controller
+CTRL = bpy.data.objects.new("MAGNETIC_CTRL", None)
+sc.collection.objects.link(CTRL)
+for k in ("clock", "theta", "sub", "kick", "roll", "centroid",
+          "speed", "silent", "bullettime", "kaleido"):
+    CTRL[k] = 0.0
+
+# ================================================================ compositor
+sc.use_nodes = True
+cnt = sc.node_tree
+cnt.nodes.clear()
+rl = cnt.nodes.new("CompositorNodeRLayers")
+gl = cnt.nodes.new("CompositorNodeGlare"); gl.glare_type = "FOG_GLOW"
+gl.threshold = 0.9; gl.size = 7
+cmp = cnt.nodes.new("CompositorNodeComposite")
+cnt.links.new(rl.outputs["Image"], gl.inputs["Image"])
+cnt.links.new(gl.outputs["Image"], cmp.inputs["Image"])
+
+# ================================================================ save
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "scene.blend"))
+print("built. sites:", len(SITES), "| canyon verts:", len(verts))</code></pre>
+  </div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="s5">
+  <h2><span class="n">05</span>Structure</h2>
+  <h3>Map the trip to the structure</h3>
+
+  <div class="twrap">
+    <table>
+      <thead><tr><th>Frames</th><th>Beat</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td><code>0–1</code></td><td>hook</td><td>Eye staring dead into lens. Pupil fills 70% of frame.</td></tr>
+        <tr><td><code>2–30</code></td><td>intro</td><td>Phosphenes. Dust only, no world. Centroid low → deep violet.</td></tr>
+        <tr><td><code>31–60</code></td><td>blink</td><td>Eye blinks shut; the lid wipe <em>is</em> the transition into closed-eye visuals.</td></tr>
+        <tr><td><code>61–170</code></td><td>groove</td><td>Canyon reveal. Tracers on the beat. Halo visible.</td></tr>
+        <tr><td><code>171–300</code></td><td>build</td><td>Riser. Dolly-zoom into the feedback tunnel begins.</td></tr>
+        <tr><td><code>298–341</code></td><td>tape-stop</td><td>Bullet time. Droplets hang. Pixel sort ramps with <code>1 − speed</code>.</td></tr>
+        <tr><td><code>341–400</code></td><td>drop</td><td>Third eye opens. Mandala draws itself. Pupil at max.</td></tr>
+        <tr><td><code>400–455</code></td><td>grind</td><td>Gated chops, sequencer in reflections, chromatic bloom.</td></tr>
+        <tr><td><code>455–500</code></td><td>power-down</td><td>Eye closes. Body melts. Scene fps decelerates (12 / 8 / 4 fps, held).</td></tr>
+        <tr><td><code>500–512</code></td><td>silence</td><td>Pure black on the silent frame.</td></tr>
+        <tr><td><code>512–560</code></td><td>spin-up</td><td>6-fold kaleidoscope, rotating, spectral colour shift via centroid.</td></tr>
+        <tr><td><code>560–624</code></td><td>return</td><td>Rotation completes exactly 2π. Last 24 frames dive back into the pupil and land on frame 0's exact framing, lens and lighting.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note warn">
+    <span class="lbl">Frame-rate decel is a render trick, not a time-remap</span>
+    <p>For the power-down, render at 12 / 8 / 4 fps and hold — that gives the sagging picture real stutter instead of a smooth ramp. Do it by rendering those frames at a lower <code class="i">scene.render.fps</code> and duplicating on the conform, or handle it entirely in the FFmpeg pass with <code class="i">fps</code> + <code class="i">minterpolate</code> off.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="s6">
+  <h2><span class="n">06</span>Loop</h2>
+  <h3>Hook and loop</h3>
+  <p>Frame 0 is the eye staring into the lens, because muted autoplay has to stop the scroll. The last 0.8 s dives back into the eye and lands on frame 0's exact framing, lens and lighting. Everything is time-driven periodic — one full field rotation per loop, noise moving on circular paths — so the seam disappears.</p>
+
+  <div class="cb">
+    <div class="cb-h"><span class="fname">seam_check.py</span><span class="meta">must pass before finals</span><button class="copy">Copy</button></div>
+<pre><code>import cv2
+import numpy as np
+
+cap = cv2.VideoCapture("final.mp4")
+frames = []
+while True:
+    ok, im = cap.read()
+    if not ok:
+        break
+    frames.append(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY).astype(np.float32))
+frames = np.array(frames)
+
+d_adj  = np.mean([np.mean((frames[i] - frames[i-1]) ** 2)
+                  for i in range(1, len(frames))])
+d_seam = np.mean((frames[-1] - frames[0]) ** 2)
+
+print(f"adjacent MSE {d_adj:.3f} | seam MSE {d_seam:.3f} | ratio {d_seam / d_adj:.3f}")
+
+assert d_seam &lt; d_adj, "SEAM FAILS — fix before rendering finals"
+print("SEAM OK — ratio under 1.0")</code></pre>
+  </div>
+
+  <div class="note ok">
+    <span class="lbl">Target</span>
+    <p>Ratio should come in well under <strong>0.5</strong> given the clock normalization. If it's above 1.0, the loop is broken — the usual culprits are a non-periodic noise field, a light with a keyframed animation, or motion blur sampling across the wrap.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="s7">
+  <h2><span class="n">07</span>Render</h2>
+  <h3>Hyper-real</h3>
+  <ul>
+    <li><strong>Cycles</strong>, GPU (OptiX), 1920×1080, 30 fps.</li>
+    <li>Samples: <strong>256</strong> + OpenImageDenoise for hero shots, <strong>128</strong> for full-frame canyon.</li>
+    <li><strong>AgX</strong> view transform. DoF <code class="i">f/2.0</code> focused on the pupil. Dispersion <code class="i">0.05</code> on the eye's lens.</li>
+    <li>Bloom via compositor Glare (Fog Glow, threshold 0.9, size 7).</li>
+    <li><strong>Motion blur enabled on <code class="i">FERRO</code> and <code class="i">EYE</code> only.</strong> Object Properties → Motion Blur on those two, off everywhere else. This is the "hero only" note and it saves roughly 30% render time.</li>
+  </ul>
+
+  <div class="note warn">
+    <span class="lbl">Iterate like a director</span>
+    <p><code class="i">build.py --preview</code> renders 8 frames (0, 60, 170, 300, 420, 480, 520, 600) at 480×270, 32 samples. Look at them. Critique hard. Fix. Repeat. Only then commit to finals.</p>
+  </div>
+
+  <h4>Resumable headless chunks</h4>
+  <div class="cb">
+    <div class="cb-h"><span class="fname">render.sh</span><button class="copy">Copy</button></div>
+<pre><code>#!/usr/bin/env bash
+set -e
+blender -b scene.blend -o //render/f_ -F PNG -x 1 -f   0-155
+blender -b scene.blend -o //render/f_ -F PNG -x 1 -f 156-311
+blender -b scene.blend -o //render/f_ -F PNG -x 1 -f 312-467
+blender -b scene.blend -o //render/f_ -F PNG -x 1 -f 468-623
+ffmpeg -framerate 30 -i render/f_%04d.png -c:v libx264 -crf 12 \
+       -pix_fmt yuv420p render_nograin.mp4</code></pre>
+  </div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="s8">
+  <h2><span class="n">08</span>Post</h2>
+  <h3>Glitch post, keyed to the analysis</h3>
+  <p>Real datamosh (optical-flow pixel bleeding) on chosen cuts, 3-frame retrigger stutters on the rolls, a frame-rate tape-stop with sagging picture, VHS tracking noise and a red pitch-down drain, slice displacement, chroma split, a negative strobe on the gated silence, tracers, a breathing warp on the bass, film grain, halation, vignette, and a tiny tape-speed readout.</p>
+
+  <div class="cb">
+    <div class="cb-h"><span class="fname">mosh.py</span><span class="meta">real optical-flow pixel bleeding</span><button class="copy">Copy</button></div>
+<pre><code>import cv2
+import numpy as np
+
+cap = cv2.VideoCapture("render_nograin.mp4")
+out = cv2.VideoWriter("moshed.mp4",
+                      cv2.VideoWriter_fourcc(*"mp4v"),
+                      30, (1920, 1080))
+
+# Only bleed on the dive and the drop cuts. Everywhere else: clean.
+GLITCH = set(range(300, 340)) | set(range(455, 475))
+
+prev_src = prev_out = None
+
+for i in range(624):
+    ok, src = cap.read()
+    if not ok:
+        break
+
+    if i in GLITCH and prev_src is not None:
+        flow = cv2.calcOpticalFlowFarneback(
+            cv2.cvtColor(prev_src, cv2.COLOR_BGR2GRAY),
+            cv2.cvtColor(src, cv2.COLOR_BGR2GRAY),
+            None, 0.5, 4, 25, 4, 7, 1.5, 0)
+
+        h, w = flow.shape[:2]
+        gx, gy = np.meshgrid(np.arange(w), np.arange(h))
+
+        warped = cv2.remap(
+            prev_out,
+            (gx + flow[..., 0]).astype(np.float32),
+            (gy + flow[..., 1]).astype(np.float32),
+            cv2.INTER_LINEAR)
+
+        # bleed hard, residual low — the block moves, the detail doesn't
+        frame = cv2.addWeighted(warped, 0.88, src, 0.12, 0)
+    else:
+        frame = src
+
+    out.write(frame)
+    prev_src = src
+    prev_out = frame        # accumulate, so the bleed compounds
+
+cap.release()
+out.release()
+print("moshed.mp4 written")</code></pre>
+  </div>
+
+  <div class="cb">
+    <div class="cb-h"><span class="fname">post.sh</span><span class="meta">one pass, everything keyed to analysis</span><button class="copy">Copy</button></div>
+<pre><code>#!/usr/bin/env bash
+set -e
+
+# Check what this build of ffmpeg actually has.
+ffmpeg -filters 2&gt;/dev/null | grep -E 'chromashift|halation|vignette|noise' || true
+
+ffmpeg -y -i moshed.mp4 -i magnetic.wav -filter_complex "\
+[0:v]chromashift=cbh=4:crv=-4,\
+noise=alls=14:allf=t+u,\
+gblur=sigma=0.4,\
+eq=contrast=1.08:saturation=1.15,\
+vignette=PI/4,\
+scale=1920:1080,\
+format=yuv420p[v]" \
+-map "[v]" -map 1:a \
+-c:v libx264 -profile:v high -level 4.1 \
+-b:v 25M -maxrate 25M -bufsize 50M \
+-c:a aac -b:a 320k -ar 48000 \
+-movflags +faststart \
+final.mp4</code></pre>
+  </div>
+
+  <div class="note">
+    <span class="lbl">Fallbacks if filters are missing</span>
+    <p>If <code class="i">chromashift</code> is unavailable, do the chroma split with <code class="i">extractplanes</code> + <code class="i">mergeplanes</code> and offset the U/V planes by ±4 px. If <code class="i">halation</code> is unavailable, do it in the Blender compositor: bloom pass → blur → tint coral → screen over the beauty.</p>
+  </div>
+
+  <div class="cb">
+    <div class="cb-h"><span class="fname">run.sh</span><span class="meta">the whole chain, in order</span><button class="copy">Copy</button></div>
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+# 0 — drop magnetic.wav next to this script, then:
+python3 analyze.py                                  # -> channels.npz, channels.json, spectrogram.npy
+python3 plot_check.py                               # eyeball the spectrogram + event spans
+
+# 1 — build the world once
+blender -b -P build.py -- --preview                 # contact sheets first
+blender -b -P build.py                              # real scene
+
+# 2 — install the driver and render in chunks
+blender -b scene.blend -P drive.py -o //render/f_ -F PNG -x 1 -f   0-155
+blender -b scene.blend -P drive.py -o //render/f_ -F PNG -x 1 -f 156-311
+blender -b scene.blend -P drive.py -o //render/f_ -F PNG -x 1 -f 312-467
+blender -b scene.blend -P drive.py -o //render/f_ -F PNG -x 1 -f 468-623
+
+ffmpeg -framerate 30 -i render/f_%04d.png -c:v libx264 -crf 12 \
+       -pix_fmt yuv420p render_nograin.mp4
+
+# 3 — glitch + grade
+python3 mosh.py
+bash post.sh
+
+# 4 — prove the loop
+python3 seam_check.py</code></pre>
+  </div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="s9">
+  <h2><span class="n">09</span>Delivery</h2>
+  <h3>Deliver</h3>
+  <div class="twrap">
+    <table>
+      <thead><tr><th>Property</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>File</td><td><code>final.mp4</code></td></tr>
+        <tr><td>Resolution</td><td>1920 × 1080</td></tr>
+        <tr><td>Frame rate</td><td>30 fps</td></tr>
+        <tr><td>Codec</td><td>H.264 High, ≤ 25 Mbps</td></tr>
+        <tr><td>Audio</td><td>AAC 320k, 48 kHz, <strong>untouched</strong></td></tr>
+        <tr><td>Duration</td><td>20.800 s / 624 frames</td></tr>
+        <tr><td>Container</td><td>MP4, <code>+faststart</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note ok">
+    <span class="lbl">Before the final render</span>
+    <p>Show a low-res motion preview: <code class="i">render_nograin.mp4</code> at 960×540, CRF 28. If the motion reads at that size, it reads at 1080p.</p>
+  </div>
+</section>
+
+<!-- ============================================================ DEMO -->
+<section id="demo">
+  <h2><span class="n">▶</span>Preview</h2>
+  <h3>Tape-clock demo</h3>
+  <p>A synthetic run of the exact clock algorithm from <code class="i">analyze.py</code>, rendered live in the browser. Speed is integrated, normalized to advance exactly 1.0 over 624 frames, then used to drive the loop. Watch the clock curve stay monotonic while the speed curve collapses to zero at the power-down.</p>
+
+  <div class="pv">
+    <div class="pv-h">
+      <span class="t">MAGNETIC · tape clock · 624 frames</span>
+      <span class="s">synthetic channels — structure only</span>
+    </div>
+    <canvas id="cv" width="1600" height="440"></canvas>
+    <div class="readout">
+      <div><span class="k">Frame</span><span class="v" id="r-frame">0</span></div>
+      <div><span class="k">Tape clock</span><span class="v" id="r-clock">0.000</span></div>
+      <div><span class="k">Speed</span><span class="v" id="r-speed">1.00</span></div>
+      <div><span class="k">State</span><span class="v state" id="r-state">PLAY</span></div>
+      <div><span class="k">Segment</span><span class="v" id="r-shot" style="color:#d13a8f">HOOK</span></div>
+    </div>
+  </div>
+
+  <div class="note">
+    <span class="lbl">What you're looking at</span>
+    <p><strong>Lane 1</strong> — shot map, keyed to the sections above. <strong>Lane 2</strong> — the speed curve (tape playback rate) with the collapse at the power-down. <strong>Lane 3</strong> — the integrated, normalized tape clock. It rises monotonically from 0 to exactly 1.0 at frame 623 and wraps to 0 — which is why the seam closes by construction rather than by eye.</p>
+  </div>
+</section>
+
+<!-- ============================================================ FILES -->
+<section id="files">
+  <h2><span class="n">≡</span>Reference</h2>
+  <h3>File manifest</h3>
+  <div class="twrap">
+    <table>
+      <thead><tr><th>File</th><th>Role</th><th>Produces</th></tr></thead>
+      <tbody>
+        <tr><td><code>magnetic.wav</code></td><td>input</td><td>—</td></tr>
+        <tr><td><code>analyze.py</code></td><td>listen with math</td><td><code>channels.npz</code>, <code>channels.json</code>, <code>spectrogram.npy</code></td></tr>
+        <tr><td><code>build.py</code></td><td>construct the world</td><td><code>scene.blend</code></td></tr>
+        <tr><td><code>drive.py</code></td><td>per-frame handler</td><td>—</td></tr>
+        <tr><td><code>mosh.py</code></td><td>optical-flow datamosh</td><td><code>moshed.mp4</code></td></tr>
+        <tr><td><code>post.sh</code></td><td>grade + encode</td><td><code>final.mp4</code></td></tr>
+        <tr><td><code>seam_check.py</code></td><td>loop proof</td><td>ratio + assert</td></tr>
+        <tr><td><code>render.sh</code></td><td>resumable chunks</td><td><code>render/f_*.png</code></td></tr>
+        <tr><td><code>run.sh</code></td><td>whole chain</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="palette" style="margin-top:36px">Palette — magma only</h3>
+  <div class="swatch">
+    <div style="background:#050103"></div>
+    <div style="background:#2e0d57"></div>
+    <div style="background:#8c1a7a"></div>
+    <div style="background:#f23d52"></div>
+    <div style="background:#ff8a2b"></div>
+    <div style="background:#ffd08a"></div>
+  </div>
+  <div class="twrap">
+    <table>
+      <thead><tr><th>Stop</th><th>Name</th><th>Hex</th><th>Used for</th></tr></thead>
+      <tbody>
+        <tr><td><code>0.00</code></td><td>black</td><td><code>#050103</code></td><td>obsidian crust, silence, pupil mirror</td></tr>
+        <tr><td><code>0.20</code></td><td>violet</td><td><code>#2e0d57</code></td><td>canyon ridges from the mids band</td></tr>
+        <tr><td><code>0.40</code></td><td>magenta</td><td><code>#8c1a7a</code></td><td>iris stroma, mid harmonics</td></tr>
+        <tr><td><code>0.60</code></td><td>coral</td><td><code>#f23d52</code></td><td>pupillary rim emission, kick punch</td></tr>
+        <tr><td><code>0.78</code></td><td>orange</td><td><code>#ff8a2b</code></td><td>lava river, halo, mandala</td></tr>
+        <tr><td><code>1.00</code></td><td>pale gold</td><td><code>#ffd08a</code></td><td>blown highlights, dust, bloom cores</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p><strong>MAGNETIC</strong> — 624 frames, 20.800 s, one sound clip. Every visual comes from the sound. Nothing is keyframed.</p>
+  <p style="color:#5e5468;margin-top:8px">Drop <code class="i">magnetic.wav</code> next to these scripts and run <code class="i">bash run.sh</code>. The chain self-assembles off <code class="i">channels.npz</code>.</p>
+</footer>
+
+</main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================================================================
+     1 · syntax highlighting for the code blocks
+     ================================================================ */
+  var KW = /\b(def|class|import|from|as|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|with|try|except|finally|lambda|yield|assert|raise|pass|break|continue|global|nonlocal|async|await|self)\b/;
+
+  var RE = new RegExp(
+    "(#[^\\n]*)" +                                   // 1 comment
+    "|(\"\"\"[\\s\\S]*?\"\"\"|'''[\\s\\S]*?'''|\"[^\"\\n]*\"|'[^'\\n]*')" +  // 2 string
+    "|\\b(" + KW.source.slice(2, -2) + ")\\b" +      // 3 keyword
+    "|\\b(\\d+\\.?\\d*)\\b" +                        // 4 number
+    "|\\b([A-Za-z_]\\w*)(?=\\()",                    // 5 call
+    "g");
+
+  function esc(s){
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function highlight(raw){
+    var out = esc(raw);
+    return out.replace(RE, function(m, cm, st, kw, nm, fn){
+      if (cm !== undefined) return '<span class="t-cm">' + cm + "</span>";
+      if (st !== undefined) return '<span class="t-st">' + st + "</span>";
+      if (kw !== undefined) return '<span class="t-kw">' + kw + "</span>";
+      if (nm !== undefined) return '<span class="t-nm">' + nm + "</span>";
+      if (fn !== undefined) return '<span class="t-fn">' + fn + "</span>";
+      return m;
+    });
+  }
+
+  document.querySelectorAll("pre code").forEach(function(el){
+    var raw = el.textContent;          // browser already decoded the entities
+    el.dataset.raw = raw;
+    el.innerHTML = highlight(raw);
+  });
+
+  /* copy buttons */
+  document.querySelectorAll(".copy").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var box = btn.closest(".cb");
+      var code = box.querySelector("pre code");
+      var txt = code.dataset.raw || code.textContent;
+
+      function done(){
+        var old = btn.textContent;
+        btn.textContent = "Copied";
+        btn.classList.add("done");
+        setTimeout(function(){
+          btn.textContent = old;
+          btn.classList.remove("done");
+        }, 1400);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(done, fallback);
+      } else {
+        fallback();
+      }
+
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = txt;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); } catch(e){}
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  /* ================================================================
+     2 · nav scroll-spy
+     ================================================================ */
+  var links = Array.prototype.slice.call(document.querySelectorAll("nav a"));
+  var targets = links.map(function(a){
+    return document.querySelector(a.getAttribute("href"));
+  }).filter(Boolean);
+
+  function spy(){
+    var y = window.scrollY + 120;
+    var idx = 0;
+    for (var i = 0; i < targets.length; i++){
+      if (targets[i].offsetTop <= y) idx = i;
+    }
+    links.forEach(function(a){ a.classList.remove("active"); });
+    if (links[idx]) links[idx].classList.add("active");
+  }
+  window.addEventListener("scroll", spy, { passive: true });
+  spy();
+
+  /* ================================================================
+     3 · tape clock demo
+     ================================================================ */
+  var N = 624;
+
+  /* --- synthesise a playback-speed curve, same shape as a real take --- */
+  var speed = new Float32Array(N).fill(1);
+
+  function ramp(a, b, fa, fb){
+    for (var i = a; i < b && i < N; i++){
+      var u = (i - a) / (b - a);
+      speed[i] = fa + (fb - fa) * u;
+    }
+  }
+
+  ramp(0, 60, 1, 1);            // intro
+  ramp(60, 170, 1, 1);          // groove
+  ramp(170, 295, 1, 1.12);      // build — slight push
+  ramp(295, 340, 1.12, 0.04);   // TAPE STOP — pitch dive
+  for (var i = 340; i < 400; i++) speed[i] = 1.0;   // drop
+  for (var j = 400; j < 455; j++) speed[j] = 1.0;   // grind
+  ramp(455, 500, 1.0, 0.0);     // POWER DOWN
+  for (var k = 500; k < 512; k++) speed[k] = 0.0;   // SILENCE
+  ramp(512, 560, 0.0, 1.55);    // SPIN UP — overshoot
+  ramp(560, 624, 1.55, 1.0);    // settle
+
+  /* --- integrate, then normalise to exactly 1.0 over the loop --------- */
+  var clock = new Float32Array(N);
+  var acc = 0;
+  for (var a1 = 0; a1 < N; a1++){ acc += speed[a1]; clock[a1] = acc; }
+  var total = clock[N - 1];
+  for (var a2 = 0; a2 < N; a2++) clock[a2] = clock[a2] / total;
+
+  /* --- shot map ------------------------------------------------------- */
+  var SHOTS = [
+    [0,   2,   "HOOK",       "#ffd08a"],
+    [2,   31,  "PHOSPHENES", "#7a3fa8"],
+    [31,  61,  "BLINK",      "#d13a8f"],
+    [61,  171, "GROOVE",     "#8b4fc0"],
+    [171, 295, "BUILD",      "#a03aa8"],
+    [295, 340, "TAPE STOP",  "#ff5a4e"],
+    [340, 400, "DROP",       "#ff8a2b"],
+    [400, 455, "GRIND",      "#d13a8f"],
+    [455, 500, "POWER DOWN", "#3a2a4a"],
+    [500, 512, "SILENCE",    "#0a0810"],
+    [512, 560, "SPIN UP",    "#ff8a2b"],
+    [560, 624, "RETURN",     "#7a3fa8"]
+  ];
+
+  function shotAt(i){
+    for (var s = 0; s < SHOTS.length; s++){
+      if (i >= SHOTS[s][0] && i < SHOTS[s][1]) return SHOTS[s];
+    }
+    return SHOTS[SHOTS.length - 1];
+  }
+
+  /* --- canvas --------------------------------------------------------- */
+  var cv = document.getElementById("cv");
+  var ctx = cv.getContext("2d");
+  var W = cv.width, H = cv.height;
+
+  var PAD_L = 16, PAD_R = 16;
+  var PLOT_W = W - PAD_L - PAD_R;
+  var LANE1_Y = 14,  LANE1_H = 46;
+  var LANE2_Y = 92,  LANE2_H = 118;
+  var LANE3_Y = 250, LANE3_H = 140;
+
+  function fx(i){ return PAD_L + (i / (N - 1)) * PLOT_W; }
+
+  function drawStatic(){
+    ctx.clearRect(0, 0, W, H);
+
+    /* --- lane labels --- */
+    ctx.font = "600 15px ui-monospace, monospace";
+    ctx.fillStyle = "#5e5468";
+    ctx.textAlign = "left";
+    ctx.fillText("SHOT MAP", PAD_L, LANE1_Y - 4);
+    ctx.fillText("SPEED  (tape playback rate)", PAD_L, LANE2_Y - 4);
+    ctx.fillText("TAPE CLOCK  (0 \u2192 1, exactly one loop)", PAD_L, LANE3_Y - 4);
+
+    /* --- lane 1: shot bands --- */
+    SHOTS.forEach(function(s){
+      var x0 = fx(s[0]);
+      var x1 = fx(s[1] - 1);
+      var w = Math.max(x1 - x0, 1.5);
+      ctx.fillStyle = s[3];
+      ctx.globalAlpha = (s[2] === "SILENCE") ? 0.18 : 0.72;
+      ctx.fillRect(x0, LANE1_Y, w, LANE1_H);
+      ctx.globalAlpha = 1;
+
+      /* label if the band is wide enough */
+      if (w > 58){
+        ctx.save();
+        ctx.fillStyle = (s[2] === "SILENCE" || s[2] === "POWER DOWN") ? "#8a7d94" : "#0a0810";
+        ctx.font = "700 12px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(s[2], (x0 + x1) / 2, LANE1_Y + LANE1_H / 2 + 4);
+        ctx.restore();
+      }
+    });
+
+    /* lane 1 border */
+    ctx.strokeStyle = "#241a2e";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(PAD_L + 0.5, LANE1_Y + 0.5, PLOT_W - 1, LANE1_H - 1);
+
+    /* --- lane 2: speed curve --- */
+    ctx.fillStyle = "rgba(255,255,255,0.018)";
+    ctx.fillRect(PAD_L, LANE2_Y, PLOT_W, LANE2_H);
+
+    /* horizontal gridlines at 0, 0.5, 1.0, 1.5 */
+    [0, 0.5, 1.0, 1.5].forEach(function(v){
+      var y = LANE2_Y + LANE2_H - (v / 1.7) * LANE2_H;
+      ctx.strokeStyle = "rgba(138,125,148,0.16)";
+      ctx.beginPath();
+      ctx.moveTo(PAD_L, y + 0.5);
+      ctx.lineTo(PAD_L + PLOT_W, y + 0.5);
+      ctx.stroke();
+      ctx.fillStyle = "#4a4152";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(v.toFixed(1) + "\u00d7", PAD_L + 5, y - 4);
+    });
+
+    /* speed curve — gradient stroke from violet to gold */
+    var grad = ctx.createLinearGradient(PAD_L, 0, PAD_L + PLOT_W, 0);
+    grad.addColorStop(0.00, "#7a3fa8");
+    grad.addColorStop(0.45, "#d13a8f");
+    grad.addColorStop(0.60, "#ff5a4e");
+    grad.addColorStop(0.80, "#ff8a2b");
+    grad.addColorStop(1.00, "#ffd08a");
+
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 2.4;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    for (var i = 0; i < N; i++){
+      var x = fx(i);
+      var y = LANE2_Y + LANE2_H - (speed[i] / 1.7) * LANE2_H;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    /* fill under the curve */
+    ctx.lineTo(PAD_L + PLOT_W, LANE2_Y + LANE2_H);
+    ctx.lineTo(PAD_L, LANE2_Y + LANE2_H);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(209,58,143,0.10)";
+    ctx.fill();
+
+    ctx.strokeStyle = "#241a2e";
+    ctx.strokeRect(PAD_L + 0.5, LANE2_Y + 0.5, PLOT_W - 1, LANE2_H - 1);
+
+    /* --- lane 3: clock curve --- */
+    ctx.fillStyle = "rgba(255,255,255,0.018)";
+    ctx.fillRect(PAD_L, LANE3_Y, PLOT_W, LANE3_H);
+
+    [0, 0.25, 0.5, 0.75, 1.0].forEach(function(v){
+      var y = LANE3_Y + LANE3_H - v * LANE3_H;
+      ctx.strokeStyle = (v === 0 || v === 1)
+        ? "rgba(255,208,138,0.30)"
+        : "rgba(138,125,148,0.16)";
+      ctx.beginPath();
+      ctx.moveTo(PAD_L, y + 0.5);
+      ctx.lineTo(PAD_L + PLOT_W, y + 0.5);
+      ctx.stroke();
+      ctx.fillStyle = "#4a4152";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(v.toFixed(2), PAD_L + 5, y - 4);
+    });
+
+    ctx.strokeStyle = "#ffd08a";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (var j2 = 0; j2 < N; j2++){
+      var x2 = fx(j2);
+      var y2 = LANE3_Y + LANE3_H - clock[j2] * LANE3_H;
+      if (j2 === 0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = "#241a2e";
+    ctx.strokeRect(PAD_L + 0.5, LANE3_Y + 0.5, PLOT_W - 1, LANE3_H - 1);
+
+    /* --- seam markers: frame 0 and frame 623 --- */
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = "rgba(126,224,138,0.45)";
+    ctx.lineWidth = 1.5;
+    [0, N - 1].forEach(function(f){
+      var x3 = fx(f);
+      ctx.beginPath();
+      ctx.moveTo(x3, LANE1_Y);
+      ctx.lineTo(x3, LANE3_Y + LANE3_H);
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    /* seam annotation */
+    ctx.fillStyle = "rgba(126,224,138,0.75)";
+    ctx.font = "600 12px ui-monospace, monospace";
+    ctx.textAlign = "right";
+    ctx.fillText("SEAM  f623 \u2192 f0  (clock 1.000 \u2192 0.000)", PAD_L + PLOT_W - 6, LANE3_Y + LANE3_H - 10);
+  }
+
+  var cur = 0;
+  var last = performance.now();
+  var accMs = 0;
+  var FRAME_MS = 1000 / 30;
+
+  function overlay(){
+    /* dim everything outside the playhead */
+    var px = fx(cur);
+
+    /* re-draw the static layer each frame — cheap enough at this size */
+    drawStatic();
+
+    /* playhead */
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(px, LANE1_Y - 6);
+    ctx.lineTo(px, LANE3_Y + LANE3_H + 6);
+    ctx.stroke();
+
+    /* playhead glow */
+    ctx.strokeStyle = "rgba(255,208,138,0.35)";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(px, LANE1_Y - 6);
+    ctx.lineTo(px, LANE3_Y + LANE3_H + 6);
+    ctx.stroke();
+
+    /* dots on each curve */
+    var sy = LANE2_Y + LANE2_H - (speed[cur] / 1.7) * LANE2_H;
+    var cy = LANE3_Y + LANE3_H - clock[cur] * LANE3_H;
+
+    ctx.fillStyle = "#ff5a4e";
+    ctx.beginPath(); ctx.arc(px, sy, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = "#ffd08a";
+    ctx.beginPath(); ctx.arc(px, cy, 5, 0, Math.PI * 2); ctx.fill();
+
+    /* --- readouts --- */
+    var sp = speed[cur];
+    var state = sp < 0.05 ? "STOP"
+              : sp < 0.65 ? "SLOW"
+              : sp > 1.05 ? "FFWD"
+              : "PLAY";
+    var shot = shotAt(cur);
+
+    document.getElementById("r-frame").textContent = String(cur).padStart(3, "0");
+    document.getElementById("r-clock").textContent = clock[cur].toFixed(3);
+    document.getElementById("r-speed").textContent = sp.toFixed(2);
+    document.getElementById("r-state").textContent = state;
+    document.getElementById("r-state").style.color =
+      state === "STOP" ? "#ff5a4e"
+      : state === "SLOW" ? "#ff8a2b"
+      : state === "FFWD" ? "#d13a8f"
+      : "#7ee08a";
+    var sh = document.getElementById("r-shot");
+    sh.textContent = shot[2];
+    sh.style.color = shot[3] === "#0a0810" ? "#8a7d94" : shot[3];
+  }
+
+  function tick(now){
+    var dt = now - last;
+    last = now;
+    accMs += dt;
+
+    /* advance at a fixed 30 fps regardless of display refresh */
+    var steps = 0;
+    while (accMs >= FRAME_MS && steps < 4){
+      accMs -= FRAME_MS;
+      cur = (cur + 1) % N;
+      steps++;
+    }
+    if (steps > 0) overlay();
+    requestAnimationFrame(tick);
+  }
+
+  drawStatic();
+  overlay();
+  requestAnimationFrame(tick);
+
+  /* redraw on resize (canvas is fixed-res, CSS scales it) */
+  window.addEventListener("resize", overlay, { passive: true });
+
+})();
+</script>
+</body>
+</html>
